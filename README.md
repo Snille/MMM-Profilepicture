@@ -51,15 +51,27 @@ npm ci --omit=dev
 
 `npm ci` installs exactly what `package-lock.json` lists and never rewrites the file, so the next `git pull` is not blocked by local changes. `--omit=dev` skips the development tools (ESLint), which the mirror does not need.
 
-If `git pull` stops because `package-lock.json` has local changes (for example after an earlier `npm install`), reset the file first:
+If `git pull` stops because `package-lock.json` has local changes, inspect them with `git diff -- package-lock.json` first. Keep any intentional dependency updates. Only if the changes are unwanted installation side effects, back up and restore the file before updating:
 
 ```bash
-git checkout package-lock.json
+cp package-lock.json ../MMM-Profilepicture-package-lock.backup.json
+git restore -- package-lock.json
 git pull
 npm ci --omit=dev
 ```
 
 Add some [config entries](#configuration) with at least the required [options](#options) in your `config.js` file. Add the module one time for each user, with different URLs for each user.
+
+## Development
+
+Use Node.js 20.19+, 22.13+, or 24+ for the development tools. Install all dependencies and run the configured check:
+
+```bash
+npm ci
+npm run lint
+```
+
+Keep `package-lock.json` in sync whenever `package.json` changes. The module has no runtime npm dependencies; ESLint and globals are development tools only.
 
 ## Configuration
 
